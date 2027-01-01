@@ -1236,6 +1236,36 @@
       "discovery_tag": "Trending",
       "subreddit": "REPOgame",
       "twitch_slug": "repo"
+    },
+    {
+      "app_id": 526870,
+      "title": "Satisfactory",
+      "min_players": 2,
+      "max_players": 4,
+      "friends_pass_app_id": 0,
+      "remote_play_together": false,
+      "is_free": false,
+      "join_method": "steam_friend",
+      "join_badge": "Steam Friend Invite",
+      "requires_friend": true,
+      "host_steps": "Accept friend request, launch the game, and send an in-game Steam invite.",
+      "joiner_steps": "Add Host on Steam, then accept their in-game Steam invite.",
+      "genre_tags": [
+        "Adventure",
+        "Indie",
+        "Simulation"
+      ],
+      "short_blurb": "Satisfactory is a first-person open-world factory building game with a dash of exploration and combat.",
+      "session_length": "60-120m",
+      "mic_note": "Voice recommended",
+      "accent_color": "#D97706",
+      "release_year": 2024,
+      "install_size_hint": "20 GB",
+      "baseline_players": 16000,
+      "discovery_tag": "",
+      "subreddit": "satisfactory",
+      "twitch_slug": "satisfactory",
+      "official_website": "https://www.satisfactorygame.com/"
     }
   ]
 }
