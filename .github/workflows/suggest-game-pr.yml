@@ -55,9 +55,23 @@ jobs:
               sys.exit(1)
 
           extra_notes = get_section("Co-op Notes (Optional)", "Extra Notes (Optional)")
+          notes_lower = extra_notes.lower()
+          inferred_method = ""
+          if any(k in notes_lower for k in ("crossplay code", "cross-play code", "cross play code")):
+              inferred_method = "crossplay_code"
+          elif any(k in notes_lower for k in ("room code", "session id", "lobby code", "join code")):
+              inferred_method = "room_code"
+          elif "server" in notes_lower and "password" in notes_lower:
+              inferred_method = "server_password"
+          elif any(k in notes_lower for k in ("lobby link", "steam link", "join link")):
+              inferred_method = "steam_lobby_link"
+
+          cmd = ["python", "tools/add_game.py", raw_query, "--write", "--print-summary-json"]
+          if inferred_method:
+              cmd.extend(["--join-method", inferred_method])
 
           proc = subprocess.run(
-              ["python", "tools/add_game.py", raw_query, "--write", "--print-summary-json"],
+              cmd,
               capture_output=True,
               text=True,
           )
@@ -116,7 +130,7 @@ jobs:
           git checkout -b "$BRANCH"
           git add data/coop_catalog.json
           git commit -m "catalog: add $TITLE (AppID $APP_ID) from #$ISSUE_NUMBER"
-          git push origin "$BRANCH"
+          git push -f origin "$BRANCH"
           gh pr create \
             --draft \
             --title "catalog: add $TITLE (AppID $APP_ID, issue #$ISSUE_NUMBER)" \

@@ -147,10 +147,48 @@ def clean_text(raw: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+ACCENT_PALETTE = (
+    "#D97706",  # Amber
+    "#38BDF8",  # Cyan
+    "#10B981",  # Emerald
+    "#E05A47",  # Coral
+    "#8B5CF6",  # Violet
+    "#14B8A6",  # Teal
+    "#CA8A04",  # Gold
+    "#E11D48",  # Rose
+)
+
+
+def infer_session_length(genres: list[str]) -> str:
+    lower = {g.lower() for g in genres}
+    if lower & {"simulation", "strategy", "rpg", "massively multiplayer", "survival"}:
+        return "60-120m"
+    if lower & {"casual", "arcade", "racing", "sports"}:
+        return "15-30m"
+    return "30-60m"
+
+
+def pick_accent_color(app_id: int, genres: list[str]) -> str:
+    lower = {g.lower() for g in genres}
+    if "simulation" in lower or "strategy" in lower:
+        return "#D97706"
+    if "horror" in lower:
+        return "#E11D48"
+    if "rpg" in lower:
+        return "#8B5CF6"
+    return ACCENT_PALETTE[app_id % len(ACCENT_PALETTE)]
+
+
 def truncate_word_boundary(text: str, max_len: int = 110) -> str:
     cleaned = clean_text(text)
     if len(cleaned) <= max_len:
         return cleaned
+    window = cleaned[:max_len]
+    sent_matches = list(re.finditer(r"[.!?](?:\s|$)", window))
+    if sent_matches:
+        end_pos = sent_matches[-1].start() + 1
+        if end_pos >= 45:
+            return window[:end_pos].strip()
     clipped = cleaned[: max_len - 1].rsplit(" ", 1)[0].rstrip(" ,;:-")
     if not clipped:
         clipped = cleaned[: max_len - 1].rstrip()
@@ -422,9 +460,9 @@ def build_draft_entry(
         "joiner_steps": joiner_steps,
         "genre_tags": genres,
         "short_blurb": short_blurb,
-        "session_length": "30-60m",
+        "session_length": infer_session_length(genres),
         "mic_note": "Voice recommended",
-        "accent_color": "#38BDF8",
+        "accent_color": pick_accent_color(int(app_id), genres),
         "release_year": release_year,
         "install_size_hint": install_size_hint,
         "baseline_players": baseline_players,
