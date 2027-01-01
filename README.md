@@ -1,6 +1,6 @@
 # /lfm — Community Hub & Co-op Catalog
 
-Public community hub and daily over-the-air (OTA) game catalog for **`/lfm` (Looking For More)** — a zero-friction, 100% serverless Steam co-op matchmaking utility for Windows PC and Steam Deck by Moon Sifu.
+Public community hub and daily over-the-air (OTA) game catalog.
 
 ## Quick Links
 
