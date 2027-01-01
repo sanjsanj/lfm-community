@@ -100,6 +100,32 @@ HTML_TAG_RE = re.compile(r"<[^>]+>")
 YEAR_RE = re.compile(r"\b(199[5-9]|20[0-2][0-9]|2030)\b")
 APP_URL_RE = re.compile(r"/app/(\d+)")
 REMOTE_PLAY_TOGETHER_CATEGORY_ID = 44
+MAX_COMMUNITY_LINKS = 3
+MAX_COMMUNITY_LINK_LABEL_LEN = 28
+
+
+def is_valid_https_url(url: Any) -> bool:
+    if not isinstance(url, str):
+        return False
+    s = url.strip()
+    if not s or any(ch.isspace() for ch in s):
+        return False
+    parsed = urllib.parse.urlsplit(s)
+    if parsed.scheme.lower() != "https":
+        return False
+    host = (parsed.hostname or "").strip().lower()
+    return bool(host and "." in host)
+
+
+def is_discord_invite_url(url: str) -> bool:
+    parsed = urllib.parse.urlsplit(url.strip())
+    host = (parsed.hostname or "").strip().lower()
+    path = (parsed.path or "").strip().lower()
+    if host == "discord.gg" or host.endswith(".discord.gg"):
+        return True
+    if host in ("discord.com", "discordapp.com") or host.endswith(".discord.com") or host.endswith(".discordapp.com"):
+        return path == "/invite" or path.startswith("/invite/")
+    return False
 
 
 def _http_get_json(url: str, timeout: int = 12) -> Any:
@@ -374,6 +400,9 @@ def build_draft_entry(
         "subreddit": subreddit,
         "twitch_slug": twitch_slug,
     }
+    raw_website = str(data.get("website") or "").strip()
+    if is_valid_https_url(raw_website):
+        entry["official_website"] = raw_website
 
     review_notes: list[str] = [
         f"join_method={join_method} (verify in-game invite/code flow & host_steps/joiner_steps)",
@@ -490,6 +519,40 @@ def validate_catalog(path: Path) -> tuple[int, list[str]]:
         subreddit = str(game.get("subreddit", "")).strip()
         if subreddit.startswith("r/") or subreddit.startswith("/r/"):
             errors.append(f"{label}: subreddit must omit 'r/' prefix, got {subreddit!r}")
+
+        for tier2_key in ("official_website", "official_discord", "official_wiki"):
+            if tier2_key in game:
+                tier2_val = game.get(tier2_key)
+                if not isinstance(tier2_val, str):
+                    errors.append(f"{label}: '{tier2_key}' must be a string")
+                elif tier2_val.strip() and not is_valid_https_url(tier2_val):
+                    errors.append(f"{label}: '{tier2_key}' must be a valid https:// URL, got {tier2_val!r}")
+
+        if "community_links" in game:
+            comm_links = game.get("community_links")
+            if not isinstance(comm_links, list):
+                errors.append(f"{label}: 'community_links' must be a list")
+            else:
+                if len(comm_links) > MAX_COMMUNITY_LINKS:
+                    errors.append(f"{label}: 'community_links' allows at most {MAX_COMMUNITY_LINKS} items, got {len(comm_links)}")
+                for c_idx, c_item in enumerate(comm_links):
+                    c_prefix = f"{label}: community_links[{c_idx}]"
+                    if not isinstance(c_item, dict):
+                        errors.append(f"{c_prefix} must be a JSON object")
+                        continue
+                    c_label = c_item.get("label")
+                    if not isinstance(c_label, str) or not (1 <= len(c_label.strip()) <= MAX_COMMUNITY_LINK_LABEL_LEN):
+                        errors.append(f"{c_prefix}.label must be 1..{MAX_COMMUNITY_LINK_LABEL_LEN} non-whitespace chars")
+                    elif "TODO" in c_label:
+                        errors.append(f"{c_prefix}.label still contains a TODO marker")
+                    c_url = c_item.get("url")
+                    if not is_valid_https_url(c_url):
+                        errors.append(f"{c_prefix}.url must be a valid https:// URL, got {c_url!r}")
+                    else:
+                        if "TODO" in c_url:
+                            errors.append(f"{c_prefix}.url still contains a TODO marker")
+                        if is_discord_invite_url(c_url):
+                            errors.append(f"{c_prefix}.url cannot be a Discord invite; only 1st-party official_discord is allowed")
 
     return len(games), errors
 
