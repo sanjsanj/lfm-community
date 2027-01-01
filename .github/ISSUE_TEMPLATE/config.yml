@@ -1,1 +1,8 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Feedback, Ideas & Co-op Discussions
+    url: https://github.com/sanjsanj/lfm-community/discussions
+    about: Share feature requests, general feedback, or co-op tips with the /lfm community.
+  - name: Direct Support
+    url: mailto:lfm-community@moonsifu.com
+    about: Reach lfm support directly for account-free or private inquiries.
