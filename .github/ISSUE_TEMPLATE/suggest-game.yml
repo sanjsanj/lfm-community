@@ -11,7 +11,7 @@ body:
     id: steam_app
     attributes:
       label: Game Name, Steam Store URL, or AppID
-      description: Type the game's name (e.g. `Satisfactory`), paste its Steam Store URL, or enter its numeric AppID.
+      description: "Type the game's name (e.g. Satisfactory), paste its Steam Store URL, or enter its numeric AppID."
       placeholder: "Satisfactory"
     validations:
       required: true
@@ -19,7 +19,7 @@ body:
     id: extra_notes
     attributes:
       label: Co-op Notes (Optional)
-      description: Helpful context for maintainers (e.g. how players join: room code / Steam invite / Friend's Pass, player count, or cross-play caveats). Reviewed by a maintainer before publishing.
+      description: "Helpful context for maintainers (room code, Steam invite, Friend's Pass, player count, or cross-play caveats). Reviewed by a maintainer before publishing."
       placeholder: "4-player co-op via Session ID (room code)."
     validations:
       required: false
