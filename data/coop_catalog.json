@@ -14,7 +14,10 @@
       "requires_friend": true,
       "host_steps": "Accept friend request, launch game, and send an in-game Steam invite.",
       "joiner_steps": "Add Host on Steam, then accept their invite (Free Friend's Pass supported).",
-      "genre_tags": ["Co-op Adventure", "Split-Screen"],
+      "genre_tags": [
+        "Co-op Adventure",
+        "Split-Screen"
+      ],
       "short_blurb": "Two-player fairy-tale platformer built from the ground up for inventive split-screen teamwork.",
       "session_length": "45-90m",
       "mic_note": "Voice recommended",
@@ -40,7 +43,10 @@
       "requires_friend": true,
       "host_steps": "Accept friend request, launch game, and invite partner via Steam or EA overlay.",
       "joiner_steps": "Add Host on Steam and accept invite (Free Friend's Pass supported).",
-      "genre_tags": ["Action Adventure", "Split-Screen"],
+      "genre_tags": [
+        "Action Adventure",
+        "Split-Screen"
+      ],
       "short_blurb": "Swap seamlessly between sci-fi and fantasy worlds in a fast-paced two-player action adventure.",
       "session_length": "45-90m",
       "mic_note": "Voice recommended",
@@ -66,7 +72,11 @@
       "requires_friend": false,
       "host_steps": "Create a Private lobby and paste the 6-digit code into the Room Code box.",
       "joiner_steps": "Copy the Room Code and enter it under Multiplayer -> Join Private Game.",
-      "genre_tags": ["Ghost Hunting", "Horror", "4P Co-op"],
+      "genre_tags": [
+        "Ghost Hunting",
+        "Horror",
+        "4P Co-op"
+      ],
       "short_blurb": "Investigate haunted sites with 4-player proximity chat, collect evidence, and survive the hunt.",
       "session_length": "30-60m",
       "mic_note": "Proximity voice",
@@ -92,7 +102,11 @@
       "requires_friend": false,
       "host_steps": "Open a lobby, copy the 'Join Game' link from your Steam profile, and paste it below.",
       "joiner_steps": "Click 'Open Link' once the Leader posts the Steam lobby link.",
-      "genre_tags": ["FPS Co-op", "Sci-Fi", "Mining"],
+      "genre_tags": [
+        "FPS Co-op",
+        "Sci-Fi",
+        "Mining"
+      ],
       "short_blurb": "Mine destructible alien caves, fight swarms, and haul gold back to the drop pod together.",
       "session_length": "30-60m",
       "mic_note": "Text / Ping friendly",
@@ -118,7 +132,11 @@
       "requires_friend": false,
       "host_steps": "Host a crew, copy the 'Join Game' link from your Steam profile, and paste it below.",
       "joiner_steps": "Click 'Open Link' once the Leader posts the Steam lobby link.",
-      "genre_tags": ["Survival Horror", "Comedy", "4P Co-op"],
+      "genre_tags": [
+        "Survival Horror",
+        "Comedy",
+        "4P Co-op"
+      ],
       "short_blurb": "Scavenge eerie abandoned moons for scrap while dodging monsters to meet your company quota.",
       "session_length": "30-60m",
       "mic_note": "Proximity voice",
@@ -144,7 +162,11 @@
       "requires_friend": false,
       "host_steps": "Start a lobby, copy your Steam profile 'Join Game' link, and paste it below.",
       "joiner_steps": "Click 'Open Link' once the Leader posts the Steam lobby link.",
-      "genre_tags": ["Horror Comedy", "Found Footage", "4P Co-op"],
+      "genre_tags": [
+        "Horror Comedy",
+        "Found Footage",
+        "4P Co-op"
+      ],
       "short_blurb": "Film spooky underground mishaps with your crew and try to survive long enough to go viral.",
       "session_length": "20-45m",
       "mic_note": "Proximity voice",
@@ -169,7 +191,10 @@
       "requires_friend": false,
       "host_steps": "Host a session with a password/name and paste it into the Room Code box.",
       "joiner_steps": "Search for the Host's session name and enter the pasted password.",
-      "genre_tags": ["Precision Platformer", "Physics"],
+      "genre_tags": [
+        "Precision Platformer",
+        "Physics"
+      ],
       "short_blurb": "Climb out of the depths tethered to your friends where one bad jump drags everyone down.",
       "session_length": "30-60m",
       "mic_note": "Voice recommended",
@@ -194,7 +219,11 @@
       "requires_friend": false,
       "host_steps": "Open Social -> Generate Friend Code and paste it into the Room Code box.",
       "joiner_steps": "Copy the code and enter it in the in-game Social menu to join the ship.",
-      "genre_tags": ["Tactical Shooter", "Sci-Fi", "4P Co-op"],
+      "genre_tags": [
+        "Tactical Shooter",
+        "Sci-Fi",
+        "4P Co-op"
+      ],
       "short_blurb": "Drop into chaotic galactic warzones with 4-player squad tactics, stratagems, and friendly fire.",
       "session_length": "45-90m",
       "mic_note": "Voice recommended",
@@ -219,7 +248,10 @@
       "requires_friend": false,
       "host_steps": "Start a Multiplayer lobby, click 'Copy Lobby ID', and paste it below.",
       "joiner_steps": "Copy the Lobby ID and click 'Join Clipboard Lobby' in-game.",
-      "genre_tags": ["Roguelike", "Third-Person Shooter"],
+      "genre_tags": [
+        "Roguelike",
+        "Third-Person Shooter"
+      ],
       "short_blurb": "Battle escalating alien hordes in 3D roguelike runs, stacking wild items with up to 4 players.",
       "session_length": "30-60m",
       "mic_note": "Text / Ping friendly",
@@ -244,7 +276,10 @@
       "requires_friend": false,
       "host_steps": "Create a Private game and paste the 6-letter room code below.",
       "joiner_steps": "Copy the 6-letter code and enter it under Online -> Private.",
-      "genre_tags": ["Social Deduction", "Party"],
+      "genre_tags": [
+        "Social Deduction",
+        "Party"
+      ],
       "short_blurb": "Complete ship tasks or sabotage the crew in high-energy social deduction lobbies for 4-15.",
       "session_length": "15-30m",
       "mic_note": "Voice recommended",
@@ -269,7 +304,11 @@
       "requires_friend": true,
       "host_steps": "Accept friend request, open Play Cooperative Game, and invite partner.",
       "joiner_steps": "Add Host on Steam and accept the co-op or Remote Play invite.",
-      "genre_tags": ["Puzzle", "First-Person", "2P Co-op"],
+      "genre_tags": [
+        "Puzzle",
+        "First-Person",
+        "2P Co-op"
+      ],
       "short_blurb": "Solve clever physics-portal test chambers together using ping tools and tight timing.",
       "session_length": "30-60m",
       "mic_note": "Text / Ping friendly",
@@ -294,7 +333,11 @@
       "requires_friend": true,
       "host_steps": "Accept friend request and invite party members from the in-game lobby or Remote Play.",
       "joiner_steps": "Add Host on Steam and accept their game or Remote Play invite.",
-      "genre_tags": ["Party", "Time Management", "4P Co-op"],
+      "genre_tags": [
+        "Party",
+        "Time Management",
+        "4P Co-op"
+      ],
       "short_blurb": "Cook and plate chaotic orders across shifting kitchens where communication saves the rush.",
       "session_length": "20-45m",
       "mic_note": "Voice recommended",
@@ -320,7 +363,11 @@
       "requires_friend": false,
       "host_steps": "Host Co-op farm, open Options -> Show Invite Code, and paste it below.",
       "joiner_steps": "Copy the Invite Code and click Co-op -> Enter Invite Code.",
-      "genre_tags": ["Farming Sim", "Cozy", "RPG"],
+      "genre_tags": [
+        "Farming Sim",
+        "Cozy",
+        "RPG"
+      ],
       "short_blurb": "Build a cozy farm, mine, fish, and attend town festivals side by side at your own pace.",
       "session_length": "45-90m",
       "mic_note": "Text / Ping friendly",
@@ -345,7 +392,11 @@
       "requires_friend": false,
       "host_steps": "Create a Campaign lobby, copy your Steam profile 'Join Game' link, and paste it below.",
       "joiner_steps": "Click 'Open Link' once the Leader posts the Steam lobby link.",
-      "genre_tags": ["Zombie Shooter", "Survival", "4P Co-op"],
+      "genre_tags": [
+        "Zombie Shooter",
+        "Survival",
+        "4P Co-op"
+      ],
       "short_blurb": "Fight through zombie campaigns as a 4-survivor squad where sticking together keeps you alive.",
       "session_length": "30-60m",
       "mic_note": "Voice recommended",
@@ -370,7 +421,11 @@
       "requires_friend": false,
       "host_steps": "Start server with Crossplay/Join Code enabled and paste the code + password below.",
       "joiner_steps": "Copy the Join Code and enter it under Join Game -> Join by Code.",
-      "genre_tags": ["Survival", "Open World", "Building"],
+      "genre_tags": [
+        "Survival",
+        "Open World",
+        "Building"
+      ],
       "short_blurb": "Survive a Viking purgatory by building longhouses, sailing oceans, and felling mythic bosses.",
       "session_length": "60-120m",
       "mic_note": "Voice recommended",
@@ -395,7 +450,11 @@
       "requires_friend": false,
       "host_steps": "Start a Host Lobby, copy the Lobby ID in the corner, and paste it below.",
       "joiner_steps": "Copy the Lobby ID and enter it under Join Game -> Join by ID.",
-      "genre_tags": ["Survival", "Roguelike", "Free to Play"],
+      "genre_tags": [
+        "Survival",
+        "Roguelike",
+        "Free to Play"
+      ],
       "short_blurb": "Fast-paced free 100 MB island survival roguelike—gather, craft, and survive bosses with up to 8.",
       "session_length": "20-45m",
       "mic_note": "Text / Ping friendly",
@@ -420,7 +479,11 @@
       "requires_friend": false,
       "host_steps": "Create a Private room with a name and password, then paste both below.",
       "joiner_steps": "Copy the room name and password, then join from the in-game lobby browser.",
-      "genre_tags": ["Puzzle", "2P Co-op", "Free to Play"],
+      "genre_tags": [
+        "Puzzle",
+        "2P Co-op",
+        "Free to Play"
+      ],
       "short_blurb": "Asymmetrical 2-player castle escape room solved purely over in-game walkie-talkies.",
       "session_length": "30-60m",
       "mic_note": "Voice required",
@@ -445,7 +508,11 @@
       "requires_friend": false,
       "host_steps": "Create a Private game, copy the room code from the top bar, and paste it below.",
       "joiner_steps": "Copy the room code and enter it under Play -> Join Private Game.",
-      "genre_tags": ["Social Deduction", "Party", "Free to Play"],
+      "genre_tags": [
+        "Social Deduction",
+        "Party",
+        "Free to Play"
+      ],
       "short_blurb": "Chaotic free social deduction with 50+ quirky bird roles and built-in proximity voice chat.",
       "session_length": "15-30m",
       "mic_note": "Proximity voice",
@@ -470,7 +537,11 @@
       "requires_friend": false,
       "host_steps": "Open Custom Game Room -> Create Room and paste the 6-digit room number below.",
       "joiner_steps": "Copy the 6-digit room number and enter it under Custom Game Room -> Join Room.",
-      "genre_tags": ["Platform Fighter", "Party", "Free to Play"],
+      "genre_tags": [
+        "Platform Fighter",
+        "Party",
+        "Free to Play"
+      ],
       "short_blurb": "Free-to-play 2D platform fighter with 2v2 co-op brawls, custom rooms, and Remote Play.",
       "session_length": "15-30m",
       "mic_note": "Voice optional",
@@ -495,7 +566,11 @@
       "requires_friend": false,
       "host_steps": "Create a squad lobby, copy your Steam profile 'Join Game' link, and paste it below.",
       "joiner_steps": "Click 'Open Link' once the Leader posts the Steam lobby link to drop right in.",
-      "genre_tags": ["Top-Down Shooter", "Tactical", "Free to Play"],
+      "genre_tags": [
+        "Top-Down Shooter",
+        "Tactical",
+        "Free to Play"
+      ],
       "short_blurb": "Free tactical top-down PvE alien shooter with squad classes, welding doors, and friendly fire.",
       "session_length": "20-45m",
       "mic_note": "Text / Ping friendly",
@@ -520,7 +595,11 @@
       "requires_friend": true,
       "host_steps": "Accept friend request, open Squad panel, and invite teammates in-game.",
       "joiner_steps": "Add Host on Steam, launch Warframe, and accept the in-game squad invite.",
-      "genre_tags": ["Action RPG", "Looter Shooter", "Free to Play"],
+      "genre_tags": [
+        "Action RPG",
+        "Looter Shooter",
+        "Free to Play"
+      ],
       "short_blurb": "Fast-paced free sci-fi co-op action RPG with parkour combat, squads, and endless loot.",
       "session_length": "30-60m",
       "mic_note": "Text / Ping friendly",
@@ -546,7 +625,11 @@
       "requires_friend": false,
       "host_steps": "Open Roster, copy your Bungie Name (Name#1234), and paste it into the Room Code box.",
       "joiner_steps": "Copy the Host's Bungie Name and run /join Name#1234 in in-game chat.",
-      "genre_tags": ["FPS Co-op", "Sci-Fi", "Free to Play"],
+      "genre_tags": [
+        "FPS Co-op",
+        "Sci-Fi",
+        "Free to Play"
+      ],
       "short_blurb": "Free-to-play sci-fi looter shooter featuring 3-player strikes, dungeons, and 6-player raids.",
       "session_length": "45-90m",
       "mic_note": "Voice recommended",
@@ -572,7 +655,11 @@
       "requires_friend": false,
       "host_steps": "Create a party in the Social tab and paste your character name or whisper handle below.",
       "joiner_steps": "Whisper the Host's character name in-game to grab a quick party invite.",
-      "genre_tags": ["Action RPG", "Hack & Slash", "Free to Play"],
+      "genre_tags": [
+        "Action RPG",
+        "Hack & Slash",
+        "Free to Play"
+      ],
       "short_blurb": "Deep free-to-play dark fantasy ARPG built around massive skill trees and co-op mapping.",
       "session_length": "45-90m",
       "mic_note": "Text / Ping friendly",
@@ -597,7 +684,10 @@
       "requires_friend": true,
       "host_steps": "Accept friend request, start Play Online, and invite your partner via EA overlay or Remote Play.",
       "joiner_steps": "Add Host on Steam and accept their invite (Remote Play Together supported).",
-      "genre_tags": ["Co-op Adventure", "Split-Screen"],
+      "genre_tags": [
+        "Co-op Adventure",
+        "Split-Screen"
+      ],
       "short_blurb": "Two-player cinematic prison-break thriller designed purely for split-screen teamwork.",
       "session_length": "60-120m",
       "mic_note": "Voice recommended",
@@ -622,7 +712,11 @@
       "requires_friend": false,
       "host_steps": "Host a mission, pick Agent or Hacker, and paste the 5-character room code below.",
       "joiner_steps": "Copy the code and join in-game (Free Friend Pass supported—no purchase needed).",
-      "genre_tags": ["Puzzle", "Espionage", "2P Co-op"],
+      "genre_tags": [
+        "Puzzle",
+        "Espionage",
+        "2P Co-op"
+      ],
       "short_blurb": "Asymmetrical spy thriller where an Agent and Hacker communicate over voice to save the world.",
       "session_length": "30-60m",
       "mic_note": "Voice required",
@@ -647,7 +741,11 @@
       "requires_friend": true,
       "host_steps": "Launch a run, open Steam Overlay, and invite up to 3 players via Remote Play Together.",
       "joiner_steps": "Add Host on Steam and accept their Remote Play invite (controller recommended).",
-      "genre_tags": ["Roguelike", "Bullet Heaven", "4P Co-op"],
+      "genre_tags": [
+        "Roguelike",
+        "Bullet Heaven",
+        "4P Co-op"
+      ],
       "short_blurb": "Mow down thousands of night creatures together in addictive couch co-op via Remote Play.",
       "session_length": "30-45m",
       "mic_note": "Voice optional",
@@ -672,7 +770,11 @@
       "requires_friend": false,
       "host_steps": "Open Friends -> Copy Team17 ID (or invite via Remote Play) and paste it below.",
       "joiner_steps": "Enter the Host's Team17 ID in-game, or join directly via Remote Play Together.",
-      "genre_tags": ["Party", "Time Management", "4P Co-op"],
+      "genre_tags": [
+        "Party",
+        "Time Management",
+        "4P Co-op"
+      ],
       "short_blurb": "Remastered Overcooked! 1 & 2 packed with hundreds of chaotic kitchens and cross-play co-op.",
       "session_length": "20-45m",
       "mic_note": "Voice recommended",
@@ -697,7 +799,11 @@
       "requires_friend": false,
       "host_steps": "Host a kitchen, copy your Steam profile 'Join Game' link, and paste it below.",
       "joiner_steps": "Click 'Open Link' once the Leader posts it (or accept Remote Play invite).",
-      "genre_tags": ["Roguelike", "Cooking", "4P Co-op"],
+      "genre_tags": [
+        "Roguelike",
+        "Cooking",
+        "4P Co-op"
+      ],
       "short_blurb": "Cook, automate, and design bustling restaurants together across escalating roguelite shifts.",
       "session_length": "30-60m",
       "mic_note": "Voice recommended",
@@ -722,7 +828,11 @@
       "requires_friend": true,
       "host_steps": "Accept friend request, create a Private game, and invite players via Steam or Remote Play.",
       "joiner_steps": "Add Host on Steam and accept their game or Remote Play Together invite.",
-      "genre_tags": ["Beat 'em Up", "Action", "4P Co-op"],
+      "genre_tags": [
+        "Beat 'em Up",
+        "Action",
+        "4P Co-op"
+      ],
       "short_blurb": "Classic hand-drawn 2D arcade brawler packed with magic combos, pets, and 4-player chaos.",
       "session_length": "30-60m",
       "mic_note": "Voice optional",
@@ -747,7 +857,11 @@
       "requires_friend": false,
       "host_steps": "Host an online lobby, copy your Steam 'Join Game' link, and paste it below.",
       "joiner_steps": "Click 'Open Link' once the Leader posts it (or accept Remote Play invite).",
-      "genre_tags": ["Physics", "Puzzle", "Party"],
+      "genre_tags": [
+        "Physics",
+        "Puzzle",
+        "Party"
+      ],
       "short_blurb": "Wobbly physics-platformer dreamscapes where flopping through puzzles together always gets loud.",
       "session_length": "30-60m",
       "mic_note": "Voice recommended",
@@ -772,7 +886,11 @@
       "requires_friend": false,
       "host_steps": "Select Host & Play with a password, copy your Steam 'Join Game' link, and paste it below.",
       "joiner_steps": "Click 'Open Link' once the Leader posts the Steam link and enter the password.",
-      "genre_tags": ["Sandbox", "Survival", "2D Adventure"],
+      "genre_tags": [
+        "Sandbox",
+        "Survival",
+        "2D Adventure"
+      ],
       "short_blurb": "Dig, fight bosses, build bases, and craft wild gear in an endless 2D co-op sandbox.",
       "session_length": "60-120m",
       "mic_note": "Voice recommended",
@@ -798,7 +916,11 @@
       "requires_friend": false,
       "host_steps": "Enable Multiplayer, open Options -> Show Invite Code, and paste the code below.",
       "joiner_steps": "Copy the Invite Code and enter it under Join Multiplayer Game (Invite Code).",
-      "genre_tags": ["Survival", "Creature Collector", "Open World"],
+      "genre_tags": [
+        "Survival",
+        "Creature Collector",
+        "Open World"
+      ],
       "short_blurb": "Catch creatures, automate bases, and battle giant bosses across a bright open world.",
       "session_length": "60-120m",
       "mic_note": "Voice recommended",
@@ -823,7 +945,11 @@
       "requires_friend": false,
       "host_steps": "Create a Private Online Session, copy the 12-character Session ID, and paste it below.",
       "joiner_steps": "Select Search for an Online Session -> Search by Session ID and enter the code.",
-      "genre_tags": ["Action RPG", "Boss Hunting", "4P Co-op"],
+      "genre_tags": [
+        "Action RPG",
+        "Boss Hunting",
+        "4P Co-op"
+      ],
       "short_blurb": "Track and slay towering monsters as a 4-hunter squad using 14 distinct weapon styles.",
       "session_length": "45-90m",
       "mic_note": "Text / Ping friendly",
@@ -848,7 +974,11 @@
       "requires_friend": false,
       "host_steps": "Start a Crime.Net contract, copy your Steam 'Join Game' link, and paste it below.",
       "joiner_steps": "Click 'Open Link' once the Leader posts the Steam lobby link to drop into the heist.",
-      "genre_tags": ["Heist Shooter", "Tactical", "4P Co-op"],
+      "genre_tags": [
+        "Heist Shooter",
+        "Tactical",
+        "4P Co-op"
+      ],
       "short_blurb": "Pull off loud or stealth 4-player bank heists across dozens of replayable Crime.Net jobs.",
       "session_length": "30-60m",
       "mic_note": "Voice recommended",
@@ -873,7 +1003,11 @@
       "requires_friend": false,
       "host_steps": "Host a passworded server and paste the exact Server Name + password into the box below.",
       "joiner_steps": "Open Browse Games, search for the Host's server name, and enter the password.",
-      "genre_tags": ["Survival", "Crafting", "Co-op"],
+      "genre_tags": [
+        "Survival",
+        "Crafting",
+        "Co-op"
+      ],
       "short_blurb": "Unforgiving gothic wilderness survival—gather, build camp, and outlast the seasons together.",
       "session_length": "45-90m",
       "mic_note": "Text / Ping friendly",
@@ -898,7 +1032,11 @@
       "requires_friend": true,
       "host_steps": "Accept friend request, host a Shared World, and invite players via the in-game lobby.",
       "joiner_steps": "Add Host on Steam (or Xbox social) and join their Hosted Game in Multiplayer.",
-      "genre_tags": ["Survival", "Base Building", "4P Co-op"],
+      "genre_tags": [
+        "Survival",
+        "Base Building",
+        "4P Co-op"
+      ],
       "short_blurb": "Shrink to ant-size in a backyard jungle, build forts, and fight spiders with up to 4 friends.",
       "session_length": "60-120m",
       "mic_note": "Voice recommended",
@@ -923,7 +1061,11 @@
       "requires_friend": false,
       "host_steps": "Enable Direct Connections in Multiplayer, copy your Server ID, and paste it below.",
       "joiner_steps": "Click Multiplayer -> Direct Connect and paste the Host's Server ID to join camp.",
-      "genre_tags": ["RPG", "Turn-Based", "Story Co-op"],
+      "genre_tags": [
+        "RPG",
+        "Turn-Based",
+        "Story Co-op"
+      ],
       "short_blurb": "Epic D&D campaign where up to 4 players roll dice, shape the story, and fight tactical battles.",
       "session_length": "60-120m",
       "mic_note": "Voice recommended",
@@ -949,7 +1091,11 @@
       "requires_friend": false,
       "host_steps": "Host a saved factory with Steam visibility, copy your 'Join Game' link, and paste it below.",
       "joiner_steps": "Click 'Open Link' once the Leader posts the Steam link and enter any password.",
-      "genre_tags": ["Automation", "Strategy", "Building"],
+      "genre_tags": [
+        "Automation",
+        "Strategy",
+        "Building"
+      ],
       "short_blurb": "Design sprawling automated factories and defend them from bugs together at any scale.",
       "session_length": "60-120m",
       "mic_note": "Text / Ping friendly",
@@ -974,7 +1120,11 @@
       "requires_friend": false,
       "host_steps": "Open your world, press Esc to copy the Game ID, and paste it into the Room Code box.",
       "joiner_steps": "Copy the Game ID and enter it under Join Game -> Join by Game ID.",
-      "genre_tags": ["Sandbox", "Mining", "Co-op Adventure"],
+      "genre_tags": [
+        "Sandbox",
+        "Mining",
+        "Co-op Adventure"
+      ],
       "short_blurb": "Explore a glowing underground cavern—mine relics, farm, craft, and topple giant bosses.",
       "session_length": "45-90m",
       "mic_note": "Text / Ping friendly",
@@ -999,7 +1149,11 @@
       "requires_friend": false,
       "host_steps": "Host a lobby, copy your Steam profile 'Join Game' link, and paste it below.",
       "joiner_steps": "Click 'Open Link' once the Leader posts the Steam lobby link to drop in.",
-      "genre_tags": ["Survival Horror", "Physics", "Comedy"],
+      "genre_tags": [
+        "Survival Horror",
+        "Physics",
+        "Comedy"
+      ],
       "short_blurb": "Haul fragile physics-based valuables out of monster-filled ruins with proximity voice chat.",
       "session_length": "30-60m",
       "mic_note": "Proximity voice",
@@ -1011,6 +1165,35 @@
       "discovery_tag": "Trending",
       "subreddit": "REPOgame",
       "twitch_slug": "repo"
+    },
+    {
+      "app_id": 526870,
+      "title": "Satisfactory",
+      "min_players": 2,
+      "max_players": 4,
+      "friends_pass_app_id": 0,
+      "remote_play_together": false,
+      "is_free": false,
+      "join_method": "steam_friend",
+      "join_badge": "Steam Friend Invite",
+      "requires_friend": true,
+      "host_steps": "Accept friend request, launch the game, and send an in-game Steam invite.",
+      "joiner_steps": "Add Host on Steam, then accept their in-game Steam invite.",
+      "genre_tags": [
+        "Adventure",
+        "Indie",
+        "Simulation"
+      ],
+      "short_blurb": "Satisfactory is a first-person open-world factory building game with a dash of exploration and combat. Play…",
+      "session_length": "30-60m",
+      "mic_note": "Voice recommended",
+      "accent_color": "#38BDF8",
+      "release_year": 2024,
+      "install_size_hint": "20 GB",
+      "baseline_players": 13000,
+      "discovery_tag": "",
+      "subreddit": "",
+      "twitch_slug": "satisfactory"
     }
   ]
 }
