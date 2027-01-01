@@ -276,7 +276,38 @@ def fetch_friends_pass_app_id(app_id: int, title: str, timeout: int = 8) -> int:
     return 0
 
 
-def fetch_subreddit(title: str, timeout: int = 8) -> str:
+def fetch_subreddit_wikidata(app_id: int, timeout: int = 10) -> str:
+    if app_id <= 0:
+        return ""
+    sparql = f'SELECT ?sub WHERE {{ ?item wdt:P1733 "{app_id}" ; wdt:P3984 ?sub . }} LIMIT 1'
+    params = urllib.parse.urlencode({"format": "json", "query": sparql})
+    url = f"https://query.wikidata.org/sparql?{params}"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "application/sparql-results+json",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            payload = json.loads(resp.read().decode("utf-8", errors="replace"))
+        bindings = ((payload.get("results") or {}).get("bindings") or []) if isinstance(payload, dict) else []
+        for row in bindings:
+            val = str(((row.get("sub") or {}).get("value") or "")).strip()
+            val = re.sub(r"^/?r/", "", val, flags=re.IGNORECASE).strip("/ ")
+            if val:
+                return val
+    except Exception as exc:  # noqa: BLE001
+        print(f"# note: Wikidata subreddit lookup failed for app_id={app_id}: {exc}", file=sys.stderr)
+    return ""
+
+
+def fetch_subreddit(title: str, app_id: int = 0, timeout: int = 8) -> str:
+    if app_id > 0:
+        wd_sub = fetch_subreddit_wikidata(app_id, timeout=max(timeout, 10))
+        if wd_sub:
+            return wd_sub
     if not title:
         return ""
     encoded = urllib.parse.quote(title)
@@ -315,7 +346,8 @@ def fetch_subreddit(title: str, timeout: int = 8) -> str:
                 best_score = score
                 best_name = name
         return best_name
-    except Exception:  # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001
+        print(f"# note: Reddit subreddit fallback failed for {title!r}: {exc}", file=sys.stderr)
         return ""
 
 
@@ -373,7 +405,7 @@ def build_draft_entry(
         friends_pass_app_id = 0
 
     baseline_players = fetch_baseline_players(app_id) if auto_enrich else 1000
-    subreddit = fetch_subreddit(title) if auto_enrich else ""
+    subreddit = fetch_subreddit(title, app_id=app_id) if auto_enrich else ""
 
     entry: dict[str, Any] = {
         "app_id": int(app_id),
