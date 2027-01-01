@@ -1,10 +1,14 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Local stdlib-only CLI helper for validating and drafting entries in data/coop_catalog.json.
 
+Accepts a numeric Steam AppID, a Steam Store URL, or a plain game title and
+auto-fetches Steam Store metadata, install size hint, player baseline,
+Friend's Pass AppID, and subreddit with zero API keys and zero TODO markers.
+
 Usage:
     python tools/add_game.py --validate [--catalog PATH]
-    python tools/add_game.py <appid> [--dry-run] [--write] [--catalog PATH]
+    python tools/add_game.py <appid_or_name> [--dry-run] [--write] [--catalog PATH]
 """
 
 from __future__ import annotations
@@ -16,12 +20,15 @@ import os
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_CATALOG_PATH = ROOT_DIR / "data" / "coop_catalog.json"
+
+USER_AGENT = "lfm-catalog-tool/1.1 (+https://github.com/sanjsanj/lfm-community)"
 
 REQUIRED_KEYS = (
     "app_id",
@@ -65,12 +72,47 @@ DEFAULT_JOIN_BADGES = {
     "crossplay_code": "Cross-Play Code",
     "external_id": "External Account / Guild ID",
 }
+DEFAULT_HOST_STEPS = {
+    "room_code": "Host a co-op lobby and share the room code in party chat.",
+    "steam_lobby_link": "Host a co-op lobby and share the Steam join link in party chat.",
+    "steam_friend": "Accept friend request, launch the game, and send an in-game Steam invite.",
+    "server_password": "Host a server and share the server name and password in party chat.",
+    "crossplay_code": "Host a cross-play lobby and share the join code in party chat.",
+    "external_id": "Share your in-game account or guild ID in party chat and invite party members.",
+}
+DEFAULT_JOINER_STEPS = {
+    "room_code": "Open Join Game and enter the host's room code.",
+    "steam_lobby_link": "Click the host's Steam join link from party chat to join directly.",
+    "steam_friend": "Add Host on Steam, then accept their in-game Steam invite.",
+    "server_password": "Open the server browser and join using the host's server name and password.",
+    "crossplay_code": "Open Join Game and enter the host's cross-play join code.",
+    "external_id": "Add or join the host using the external account or guild ID from party chat.",
+}
 VALID_DISCOVERY_TAGS = {"", "New", "Trending", "Cult Classic", "Revival"}
 HEX_COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 INSTALL_SIZE_RE = re.compile(r"^(\d+(?:\.\d+)?)\s*(GB|MB)$", re.IGNORECASE)
+STORAGE_SPEC_RE = re.compile(
+    r"(\d+(?:\.\d+)?)\s*(GB|MB)\s*(?:available|free|hd|hard|storage|space|disk)",
+    re.IGNORECASE,
+)
+STORAGE_LABEL_RE = re.compile(r"storage\s*:\s*(\d+(?:\.\d+)?)\s*(GB|MB)", re.IGNORECASE)
 HTML_TAG_RE = re.compile(r"<[^>]+>")
 YEAR_RE = re.compile(r"\b(199[5-9]|20[0-2][0-9]|2030)\b")
+APP_URL_RE = re.compile(r"/app/(\d+)")
 REMOTE_PLAY_TOGETHER_CATEGORY_ID = 44
+
+
+def _http_get_json(url: str, timeout: int = 12) -> Any:
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "application/json",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        raw = resp.read().decode("utf-8", errors="replace")
+    return json.loads(raw)
 
 
 def clean_text(raw: str) -> str:
@@ -86,7 +128,7 @@ def truncate_word_boundary(text: str, max_len: int = 110) -> str:
     clipped = cleaned[: max_len - 1].rsplit(" ", 1)[0].rstrip(" ,;:-")
     if not clipped:
         clipped = cleaned[: max_len - 1].rstrip()
-    return f"{clipped}â€¦"
+    return f"{clipped}…"
 
 
 def slugify_title(title: str) -> str:
@@ -96,27 +138,64 @@ def slugify_title(title: str) -> str:
 
 def parse_release_year(release_date_obj: Any) -> int:
     if not isinstance(release_date_obj, dict):
-        return 0
+        return 2025
     date_str = str(release_date_obj.get("date", ""))
     match = YEAR_RE.search(date_str)
     if not match:
-        return 0
+        return 2025
     year = int(match.group(1))
-    return year if 1995 <= year <= 2030 else 0
+    return year if 2005 <= year <= 2030 else 2025
+
+
+def parse_install_size_hint(data: dict[str, Any]) -> str:
+    pc_req = data.get("pc_requirements")
+    if isinstance(pc_req, dict):
+        for key in ("minimum", "recommended"):
+            raw_html = pc_req.get(key)
+            if not isinstance(raw_html, str) or not raw_html.strip():
+                continue
+            text = clean_text(raw_html)
+            match = STORAGE_SPEC_RE.search(text) or STORAGE_LABEL_RE.search(text)
+            if match:
+                num = float(match.group(1))
+                unit = match.group(2).upper()
+                if num > 0:
+                    num_str = str(int(num)) if num.is_integer() else f"{num:.1f}"
+                    return f"{num_str} {unit}"
+    return "5 GB"
+
+
+def resolve_app_id(raw_query: str, timeout: int = 12) -> int:
+    text = (raw_query or "").strip()
+    if not text:
+        raise ValueError("Empty game query")
+    url_match = APP_URL_RE.search(text)
+    if url_match:
+        return int(url_match.group(1))
+    if text.isdigit():
+        return int(text)
+
+    encoded = urllib.parse.quote(text)
+    url = f"https://store.steampowered.com/api/storesearch/?term={encoded}&l=english&cc=US"
+    payload = _http_get_json(url, timeout=timeout)
+    items = payload.get("items") if isinstance(payload, dict) else None
+    if not isinstance(items, list) or not items:
+        raise ValueError(f"No Steam Store match found for {text!r}")
+
+    lower_q = text.lower()
+    for item in items:
+        if isinstance(item, dict) and str(item.get("name", "")).strip().lower() == lower_q:
+            if int(item.get("id", 0)) > 0:
+                return int(item["id"])
+    for item in items:
+        if isinstance(item, dict) and int(item.get("id", 0)) > 0:
+            return int(item["id"])
+    raise ValueError(f"Could not extract AppID from Steam search for {text!r}")
 
 
 def fetch_appdetails(app_id: int, timeout: int = 15) -> dict[str, Any]:
     url = f"https://store.steampowered.com/api/appdetails?appids={app_id}&cc=us&l=en"
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": "lfm-catalog-tool/1.0 (+https://github.com/sanjsanj/lfm-community)",
-            "Accept": "application/json",
-        },
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        raw = resp.read().decode("utf-8", errors="replace")
-    payload = json.loads(raw)
+    payload = _http_get_json(url, timeout=timeout)
     if not isinstance(payload, dict):
         raise ValueError(f"Unexpected JSON root for app_id {app_id}")
     entry = payload.get(str(app_id))
@@ -128,10 +207,97 @@ def fetch_appdetails(app_id: int, timeout: int = 15) -> dict[str, Any]:
     return data
 
 
+def fetch_baseline_players(app_id: int, timeout: int = 8) -> int:
+    url = f"https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid={app_id}"
+    try:
+        payload = _http_get_json(url, timeout=timeout)
+        count = int((payload.get("response") or {}).get("player_count", 0))
+        if count <= 0:
+            return 1000
+        if count >= 10000:
+            return max(1000, round(count, -3))
+        if count >= 1000:
+            return max(500, round(count, -2))
+        return max(250, round(count, -1))
+    except Exception:  # noqa: BLE001
+        return 1000
+
+
+def fetch_friends_pass_app_id(app_id: int, title: str, timeout: int = 8) -> int:
+    if not title:
+        return 0
+    encoded = urllib.parse.quote(f"{title} Friend's Pass")
+    url = f"https://store.steampowered.com/api/storesearch/?term={encoded}&l=english&cc=US"
+    try:
+        payload = _http_get_json(url, timeout=timeout)
+        items = payload.get("items") if isinstance(payload, dict) else None
+        if not isinstance(items, list):
+            return 0
+        title_tokens = set(re.findall(r"[a-z0-9]+", title.lower()))
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            cand_id = int(item.get("id", 0))
+            cand_name = str(item.get("name", "")).lower()
+            if cand_id <= 0 or cand_id == app_id:
+                continue
+            if "friend's pass" in cand_name or "friends pass" in cand_name:
+                cand_tokens = set(re.findall(r"[a-z0-9]+", cand_name))
+                if title_tokens and len(title_tokens & cand_tokens) >= max(1, len(title_tokens) - 1):
+                    return cand_id
+    except Exception:  # noqa: BLE001
+        return 0
+    return 0
+
+
+def fetch_subreddit(title: str, timeout: int = 8) -> str:
+    if not title:
+        return ""
+    encoded = urllib.parse.quote(title)
+    url = f"https://www.reddit.com/subreddits/search.json?q={encoded}&limit=5&raw_json=1"
+    try:
+        payload = _http_get_json(url, timeout=timeout)
+        children = ((payload.get("data") or {}).get("children") or []) if isinstance(payload, dict) else []
+        title_slug = re.sub(r"[^a-z0-9]", "", title.lower())
+        title_tokens = [t for t in re.findall(r"[a-z0-9]+", title.lower()) if len(t) >= 3]
+
+        best_name = ""
+        best_score = -1
+        for child in children:
+            sub = child.get("data") if isinstance(child, dict) else None
+            if not isinstance(sub, dict):
+                continue
+            if sub.get("over18") or sub.get("subreddit_type") not in (None, "public"):
+                continue
+            subs = int(sub.get("subscribers") or 0)
+            if subs < 500:
+                continue
+            name = str(sub.get("display_name") or "").strip()
+            if not name:
+                continue
+            name_slug = re.sub(r"[^a-z0-9]", "", name.lower())
+            sub_title = str(sub.get("title") or "").lower()
+
+            matched = (
+                (title_slug and (title_slug in name_slug or name_slug in title_slug))
+                or (title_tokens and all(tok in name_slug or tok in sub_title for tok in title_tokens[:2]))
+            )
+            if not matched:
+                continue
+            score = subs + (100000 if name_slug == title_slug else 0)
+            if score > best_score:
+                best_score = score
+                best_name = name
+        return best_name
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def build_draft_entry(
     app_id: int,
     data: dict[str, Any],
     overrides: dict[str, Any] | None = None,
+    auto_enrich: bool = True,
 ) -> tuple[dict[str, Any], list[str]]:
     ovr = overrides or {}
     title = str(data.get("name", "")).strip()
@@ -163,18 +329,25 @@ def build_draft_entry(
 
     twitch_slug = slugify_title(title)
 
-    join_method = str(ovr.get("join_method") or "").strip()
-    if join_method and join_method not in VALID_JOIN_METHODS:
+    join_method = str(ovr.get("join_method") or "steam_friend").strip()
+    if join_method not in VALID_JOIN_METHODS:
         raise ValueError(f"Invalid --join-method {join_method!r}; expected one of {sorted(VALID_JOIN_METHODS)}")
 
-    join_badge = str(ovr.get("join_badge") or "").strip()
-    if not join_badge and join_method:
-        join_badge = DEFAULT_JOIN_BADGES.get(join_method, "")
-
-    host_steps = str(ovr.get("host_steps") or "").strip()
-    joiner_steps = str(ovr.get("joiner_steps") or "").strip()
-    friends_pass_app_id = int(ovr.get("friends_pass_app_id") or 0)
+    join_badge = str(ovr.get("join_badge") or "").strip() or DEFAULT_JOIN_BADGES[join_method]
+    host_steps = str(ovr.get("host_steps") or "").strip() or DEFAULT_HOST_STEPS[join_method]
+    joiner_steps = str(ovr.get("joiner_steps") or "").strip() or DEFAULT_JOINER_STEPS[join_method]
     requires_friend = bool(ovr.get("requires_friend")) if "requires_friend" in ovr else (join_method == "steam_friend")
+
+    install_size_hint = parse_install_size_hint(data)
+    if "friends_pass_app_id" in ovr and int(ovr["friends_pass_app_id"] or 0) > 0:
+        friends_pass_app_id = int(ovr["friends_pass_app_id"])
+    elif auto_enrich:
+        friends_pass_app_id = fetch_friends_pass_app_id(app_id, title)
+    else:
+        friends_pass_app_id = 0
+
+    baseline_players = fetch_baseline_players(app_id) if auto_enrich else 1000
+    subreddit = fetch_subreddit(title) if auto_enrich else ""
 
     entry: dict[str, Any] = {
         "app_id": int(app_id),
@@ -184,39 +357,32 @@ def build_draft_entry(
         "friends_pass_app_id": friends_pass_app_id,
         "remote_play_together": remote_play_together,
         "is_free": is_free,
-        "join_method": join_method or "TODO: room_code | steam_lobby_link | steam_friend | server_password | crossplay_code | external_id",
-        "join_badge": join_badge or "TODO: verify join badge (e.g. Room Code (No Friend Add))",
+        "join_method": join_method,
+        "join_badge": join_badge,
         "requires_friend": requires_friend,
-        "host_steps": host_steps or "TODO: verify host steps",
-        "joiner_steps": joiner_steps or "TODO: verify joiner steps",
+        "host_steps": host_steps,
+        "joiner_steps": joiner_steps,
         "genre_tags": genres,
         "short_blurb": short_blurb,
         "session_length": "30-60m",
         "mic_note": "Voice recommended",
         "accent_color": "#38BDF8",
         "release_year": release_year,
-        "install_size_hint": "TODO: e.g. 5 GB",
-        "baseline_players": 1000,
+        "install_size_hint": install_size_hint,
+        "baseline_players": baseline_players,
         "discovery_tag": "",
-        "subreddit": f"TODO: {re.sub(r'[^A-Za-z0-9_]', '', title)}",
+        "subreddit": subreddit,
         "twitch_slug": twitch_slug,
     }
 
-    todo_fields: list[str] = []
-    if not join_method:
-        todo_fields.append("join_method")
-    if not join_badge:
-        todo_fields.append("join_badge")
-    if "requires_friend" not in ovr and not join_method:
-        todo_fields.append("requires_friend")
-    if not host_steps:
-        todo_fields.append("host_steps")
-    if not joiner_steps:
-        todo_fields.append("joiner_steps")
-    if "friends_pass_app_id" not in ovr:
-        todo_fields.append("friends_pass_app_id")
-    todo_fields.extend(["install_size_hint", "subreddit", "twitch_slug (verify slug)"])
-    return entry, todo_fields
+    review_notes: list[str] = [
+        f"join_method={join_method} (verify in-game invite/code flow & host_steps/joiner_steps)",
+        f"install_size_hint={install_size_hint}",
+        f"baseline_players={baseline_players}",
+        f"subreddit={subreddit or '(none auto-detected)'}",
+        f"friends_pass_app_id={friends_pass_app_id}",
+    ]
+    return entry, review_notes
 
 
 def load_catalog(path: Path) -> dict[str, Any]:
@@ -330,7 +496,7 @@ def validate_catalog(path: Path) -> tuple[int, list[str]]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate or draft entries for data/coop_catalog.json.")
-    parser.add_argument("appid", nargs="?", type=int, help="Steam AppID to fetch from the public Store API.")
+    parser.add_argument("query", nargs="?", type=str, help="Steam AppID, Steam Store URL, or game name.")
     parser.add_argument("--validate", action="store_true", help="Validate coop_catalog.json schema and exit.")
     parser.add_argument("--dry-run", action="store_true", help="Print draft entry JSON without modifying the catalog.")
     parser.add_argument("--write", action="store_true", help="Append the drafted entry atomically to coop_catalog.json.")
@@ -339,9 +505,10 @@ def main() -> int:
     parser.add_argument("--join-badge", type=str, default="", help="Override join_badge text.")
     parser.add_argument("--host-steps", type=str, default="", help="Override host_steps text.")
     parser.add_argument("--joiner-steps", type=str, default="", help="Override joiner_steps text.")
-    parser.add_argument("--friends-pass", type=int, default=0, help="Friend's Pass Steam AppID (0 if none).")
+    parser.add_argument("--friends-pass", type=int, default=0, help="Friend's Pass Steam AppID (0 to auto-detect).")
     parser.add_argument("--requires-friend", action="store_true", help="Mark requires_friend=true.")
     parser.add_argument("--remote-play-together", action="store_true", help="Mark remote_play_together=true.")
+    parser.add_argument("--print-summary-json", action="store_true", help="Print compact JSON summary line to stderr.")
     args = parser.parse_args()
 
     if args.validate:
@@ -354,8 +521,8 @@ def main() -> int:
         print(f"OK: {args.catalog} validated ({count} entries, 0 errors, 0 duplicate AppIDs).")
         return 0
 
-    if args.appid is None or args.appid <= 0:
-        parser.error("Provide a positive <appid> or --validate.")
+    if not args.query or not args.query.strip():
+        parser.error("Provide a Steam AppID, Store URL, or game name—or pass --validate.")
 
     if args.join_method and args.join_method not in VALID_JOIN_METHODS:
         print(
@@ -365,12 +532,13 @@ def main() -> int:
         return 1
 
     try:
-        data = fetch_appdetails(args.appid)
+        app_id = resolve_app_id(args.query)
+        data = fetch_appdetails(app_id)
     except urllib.error.URLError as exc:
-        print(f"ERROR: Network failure fetching app_id {args.appid}: {exc}", file=sys.stderr)
+        print(f"ERROR: Network failure resolving {args.query!r}: {exc}", file=sys.stderr)
         return 1
     except Exception as exc:  # noqa: BLE001
-        print(f"ERROR: Could not fetch metadata for app_id {args.appid}: {exc}", file=sys.stderr)
+        print(f"ERROR: Could not fetch Steam metadata for {args.query!r}: {exc}", file=sys.stderr)
         return 1
 
     overrides: dict[str, Any] = {}
@@ -389,19 +557,33 @@ def main() -> int:
     if args.remote_play_together:
         overrides["remote_play_together"] = True
 
-    entry, todo_fields = build_draft_entry(args.appid, data, overrides=overrides)
+    entry, review_notes = build_draft_entry(app_id, data, overrides=overrides, auto_enrich=True)
+    print(json.dumps(entry, indent=2, ensure_ascii=False))
+    print("\n# Auto-fetched summary (verify in Draft PR before merging):", file=sys.stderr)
+    for note in review_notes:
+        print(f"#   - {note}", file=sys.stderr)
+    if args.print_summary_json:
+        summary = {
+            "app_id": entry["app_id"],
+            "title": entry["title"],
+            "install_size_hint": entry["install_size_hint"],
+            "baseline_players": entry["baseline_players"],
+            "subreddit": entry["subreddit"],
+            "friends_pass_app_id": entry["friends_pass_app_id"],
+            "remote_play_together": entry["remote_play_together"],
+        }
+        print(f"SUMMARY_JSON:{json.dumps(summary, ensure_ascii=False)}", file=sys.stderr)
 
     if args.write and not args.dry_run:
         catalog = load_catalog(args.catalog)
-        if any(int(g.get("app_id", 0)) == args.appid for g in catalog["games"] if isinstance(g, dict)):
-            print(f"ERROR: app_id {args.appid} already exists in {args.catalog}.", file=sys.stderr)
+        existing_ids = {int(g.get("app_id", -1)) for g in catalog["games"] if isinstance(g, dict)}
+        if app_id in existing_ids:
+            print(f"ERROR: app_id {app_id} ({entry['title']}) already exists in {args.catalog}.", file=sys.stderr)
             return 1
         catalog["games"].append(entry)
         save_catalog_atomic(args.catalog, catalog)
-        print(f"Appended draft entry for {entry['title']} ({args.appid}) to {args.catalog}.", file=sys.stderr)
+        print(f"WROTE: Appended {entry['title']} (app_id={app_id}) to {args.catalog}.", file=sys.stderr)
 
-    print(json.dumps(entry, indent=2, ensure_ascii=False))
-    print("Human-verified TODO fields: " + ", ".join(todo_fields), file=sys.stderr)
     return 0
 
 

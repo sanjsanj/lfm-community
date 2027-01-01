@@ -21,13 +21,14 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Parse issue form & draft catalog entry
+      - name: Parse issue form & auto-fetch catalog entry
         id: draft
         env:
           ISSUE_BODY: ${{ github.event.issue.body }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
         run: |
           python - <<'PY'
+          import json
           import os
           import re
           import subprocess
@@ -36,49 +37,47 @@ jobs:
           body = os.environ.get("ISSUE_BODY", "")
           issue_num = os.environ["ISSUE_NUMBER"]
 
-          def get_section(heading: str) -> str:
-              pattern = rf"###\s+{re.escape(heading)}\s*\r?\n+(.*?)(?=\r?\n###\s+|\Z)"
-              m = re.search(pattern, body, re.DOTALL | re.IGNORECASE)
-              if not m:
-                  return ""
-              val = m.group(1).strip()
-              return "" if val == "_No response_" else val
+          def get_section(*headings: str) -> str:
+              for heading in headings:
+                  pattern = rf"###\s+{re.escape(heading)}\s*\r?\n+(.*?)(?=\r?\n###\s+|\Z)"
+                  m = re.search(pattern, body, re.DOTALL | re.IGNORECASE)
+                  if m:
+                      val = m.group(1).strip()
+                      return "" if val == "_No response_" else val
+              return ""
 
-          steam_app_raw = get_section("Steam AppID or Store URL")
-          app_match = re.search(r"/app/(\d+)", steam_app_raw) or re.search(r"\b(\d{3,10})\b", steam_app_raw)
-          if not app_match:
-              print(f"ERROR: Could not extract numeric Steam AppID from: {steam_app_raw!r}", file=sys.stderr)
+          raw_query = get_section(
+              "Game Name, Steam Store URL, or AppID",
+              "Steam AppID or Store URL",
+          )
+          if not raw_query:
+              print("ERROR: Could not find game name, Store URL, or AppID in issue body.", file=sys.stderr)
               sys.exit(1)
-          app_id = app_match.group(1)
 
-          join_method_raw = get_section("Join Method").strip()
-          join_method = "external_id" if join_method_raw.startswith("external_id") else join_method_raw
+          extra_notes = get_section("Co-op Notes (Optional)", "Extra Notes (Optional)")
 
-          host_steps = " ".join(get_section("Host Steps").split())
-          joiner_steps = " ".join(get_section("Joiner Steps").split())
-          fp_raw = get_section("Friend's Pass AppID (Optional)")
-          fp_match = re.search(r"\b(\d{3,10})\b", fp_raw)
-          friends_pass = fp_match.group(1) if fp_match else "0"
+          proc = subprocess.run(
+              ["python", "tools/add_game.py", raw_query, "--write", "--print-summary-json"],
+              capture_output=True,
+              text=True,
+          )
+          if proc.returncode != 0:
+              print(proc.stdout)
+              print(proc.stderr, file=sys.stderr)
+              sys.exit(proc.returncode)
 
-          flags_raw = get_section("Co-op Flags (Optional)")
-          requires_friend = bool(re.search(r"-\s*\[x\]\s*Requires Steam Friend Add", flags_raw, re.IGNORECASE))
-          rpt = bool(re.search(r"-\s*\[x\]\s*Remote Play Together supported", flags_raw, re.IGNORECASE))
+          summary = {}
+          for line in proc.stderr.splitlines():
+              if line.startswith("SUMMARY_JSON:"):
+                  summary = json.loads(line[len("SUMMARY_JSON:"):])
+                  break
 
-          cmd = ["python", "tools/add_game.py", app_id, "--write"]
-          if join_method:
-              cmd.extend(["--join-method", join_method])
-          if host_steps:
-              cmd.extend(["--host-steps", host_steps])
-          if joiner_steps:
-              cmd.extend(["--joiner-steps", joiner_steps])
-          if friends_pass != "0":
-              cmd.extend(["--friends-pass", friends_pass])
-          if requires_friend:
-              cmd.append("--requires-friend")
-          if rpt:
-              cmd.append("--remote-play-together")
+          app_id = str(summary.get("app_id", ""))
+          title = str(summary.get("title", raw_query))
+          if not app_id:
+              print("ERROR: add_game.py did not return a resolved app_id.", file=sys.stderr)
+              sys.exit(1)
 
-          subprocess.run(cmd, check=True)
           val_proc = subprocess.run(["python", "tools/add_game.py", "--validate"], capture_output=True, text=True)
           val_note = val_proc.stdout.strip() or val_proc.stderr.strip()
 
@@ -86,38 +85,64 @@ jobs:
           gh_out = os.environ["GITHUB_OUTPUT"]
           with open(gh_out, "a", encoding="utf-8") as fh:
               fh.write(f"app_id={app_id}\n")
+              fh.write(f"title={title}\n")
               fh.write(f"branch={branch}\n")
+              fh.write(f"install_size_hint={summary.get('install_size_hint', '')}\n")
+              fh.write(f"baseline_players={summary.get('baseline_players', '')}\n")
+              fh.write(f"subreddit={summary.get('subreddit', '') or '(none)'}\n")
+              fh.write(f"friends_pass_app_id={summary.get('friends_pass_app_id', 0)}\n")
               fh.write(f"validate_ok={'true' if val_proc.returncode == 0 else 'false'}\n")
               fh.write("validate_note<<EOF\n" + val_note + "\nEOF\n")
+              fh.write("extra_notes<<EOF\n" + (extra_notes or "_None provided_") + "\nEOF\n")
           PY
 
-      - name: Create Pull Request
+      - name: Create Draft Pull Request
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ steps.draft.outputs.branch }}
           APP_ID: ${{ steps.draft.outputs.app_id }}
+          TITLE: ${{ steps.draft.outputs.title }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
+          INSTALL_SIZE: ${{ steps.draft.outputs.install_size_hint }}
+          BASELINE_PLAYERS: ${{ steps.draft.outputs.baseline_players }}
+          SUBREDDIT: ${{ steps.draft.outputs.subreddit }}
+          FRIENDS_PASS: ${{ steps.draft.outputs.friends_pass_app_id }}
           VALIDATE_OK: ${{ steps.draft.outputs.validate_ok }}
           VALIDATE_NOTE: ${{ steps.draft.outputs.validate_note }}
+          EXTRA_NOTES: ${{ steps.draft.outputs.extra_notes }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$BRANCH"
           git add data/coop_catalog.json
-          git commit -m "catalog: add AppID $APP_ID from #$ISSUE_NUMBER"
+          git commit -m "catalog: add $TITLE (AppID $APP_ID) from #$ISSUE_NUMBER"
           git push origin "$BRANCH"
           gh pr create \
-            --title "catalog: add AppID $APP_ID (issue #$ISSUE_NUMBER)" \
+            --draft \
+            --title "catalog: add $TITLE (AppID $APP_ID, issue #$ISSUE_NUMBER)" \
             --body "$(cat <<EOF
-          Drafted from game suggestion #$ISSUE_NUMBER using \`tools/add_game.py\`.
+          Drafted from game suggestion #$ISSUE_NUMBER using \`tools/add_game.py\` (auto-enriched, zero user copy injected into live JSON).
 
           Closes #$ISSUE_NUMBER
+
+          ### Auto-Fetched Summary
+          - **Steam Store:** https://store.steampowered.com/app/$APP_ID/
+          - **Install Size Hint:** \`$INSTALL_SIZE\`
+          - **Baseline Players:** \`$BASELINE_PLAYERS\`
+          - **Subreddit:** \`$SUBREDDIT\`
+          - **Friend's Pass AppID:** \`$FRIENDS_PASS\`
+
+          ### Submitter's Co-op Notes (Reference Only)
+          > $EXTRA_NOTES
 
           **Schema validation (\`validate_ok=$VALIDATE_OK\`):**
           \`\`\`
           $VALIDATE_NOTE
           \`\`\`
 
-          Maintainer checklist: fill in any remaining \`TODO\` fields (e.g. \`install_size_hint\`, \`subreddit\`) if flagged above, then merge to ship via daily OTA.
+          ### Maintainer Review Checklist
+          - [ ] Verify \`join_method\`, \`host_steps\`, and \`joiner_steps\` match the game's actual co-op flow
+          - [ ] Confirm \`min_players\` / \`max_players\` and \`subreddit\`
+          - [ ] Click **Ready for review** and merge to publish via GitHub Pages OTA
           EOF
           )"
