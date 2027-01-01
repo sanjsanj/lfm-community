@@ -1,0 +1,69 @@
+name: Suggest a Co-op Game
+description: Suggest a Steam co-op game to add to /lfm's curated catalog (zero-account, community-verified).
+title: "[Game Suggestion]: "
+labels: ["game-suggestion"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping grow `/lfm`! Fill out the join details below. Once a maintainer reviews and adds the `approved-game` label, automation will draft the catalog PR.
+  - type: input
+    id: steam_app
+    attributes:
+      label: Steam AppID or Store URL
+      description: Paste either the numeric Steam AppID (e.g. `1426210`) or the Steam Store URL (e.g. `https://store.steampowered.com/app/1426210/...`).
+      placeholder: "1426210"
+    validations:
+      required: true
+  - type: dropdown
+    id: join_method
+    attributes:
+      label: Join Method
+      description: How do players join a lobby or session in this game?
+      options:
+        - room_code
+        - steam_lobby_link
+        - steam_friend
+        - server_password
+        - crossplay_code
+        - external_id / Other
+    validations:
+      required: true
+  - type: textarea
+    id: host_steps
+    attributes:
+      label: Host Steps
+      description: Short 1-line instructions for the player hosting the session.
+      placeholder: "Host a co-op lobby and share the room code in party chat."
+    validations:
+      required: true
+  - type: textarea
+    id: joiner_steps
+    attributes:
+      label: Joiner Steps
+      description: Short 1-line instructions for players joining the session.
+      placeholder: "Open Join Game and enter the host's room code."
+    validations:
+      required: true
+  - type: input
+    id: friends_pass_app_id
+    attributes:
+      label: Friend's Pass AppID (Optional)
+      description: If the game has a free Friend's Pass on Steam, enter its numeric AppID (otherwise leave blank).
+      placeholder: "1504980"
+    validations:
+      required: false
+  - type: checkboxes
+    id: flags
+    attributes:
+      label: Co-op Flags (Optional)
+      options:
+        - label: Requires Steam Friend Add
+        - label: Remote Play Together supported
+  - type: textarea
+    id: extra_notes
+    attributes:
+      label: Extra Notes (Optional)
+      description: Any helpful context (e.g. player count, install size, or cross-play caveats).
+    validations:
+      required: false
